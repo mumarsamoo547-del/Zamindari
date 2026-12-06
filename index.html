@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="sd">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#185b3a"><title>عمر زمينداري حساب</title>
+<style>
+:root{--g:#185b3a;--g2:#24764b;--bg:#f2f6f1;--card:#fff;--ink:#17231b;--muted:#68766d;--line:#dce6dc;--red:#c43c35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,sans-serif}
+header{background:linear-gradient(135deg,#12482f,#25814e);color:white;padding:18px 16px 16px;border-radius:0 0 20px 20px}
+header h1{font-size:23px;margin:0}header p{margin:3px 0 0;font-size:13px;opacity:.9}
+main{max-width:760px;margin:auto;padding:12px 12px 28px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:20px;margin-top:4px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+button{border:0;border-radius:10px;padding:11px 9px;background:#e4eee6;color:var(--g);font-weight:700;font-size:14px;font-family:inherit}
+button.primary,.tab.active{background:var(--g);color:white}.tab{width:100%}
+h2{font-size:18px;margin:3px 0 12px}
+label{display:block;font-size:14px;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd9cd;border-radius:9px;background:#fff;font-size:16px;font-family:inherit;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.actions{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+.actions button{flex:1}
+.entry{border-bottom:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:8px}
+.entry:last-child{border:0}.entry b{display:block}.entry small{color:var(--muted)}
+.amount{font-weight:800;color:var(--g);white-space:nowrap}.minus{color:var(--red)}
+.hidden{display:none}.hint{font-size:12px;color:var(--muted);line-height:1.7}
+.pill{display:inline-block;background:#e7f2e8;color:var(--g);padding:4px 8px;border-radius:20px;font-size:12px}
+.empty{padding:18px;text-align:center;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+.danger{background:#fae8e6;color:#a32c22}
+</style></head>
+<body>
+<header><h1>عمر زمينداري حساب</h1><p>فصل، خرچ، مزدوري ۽ آمدنيءَ جو مڪمل حساب</p></header>
+<main>
+<section id="home">
+ <div class="stats">
+  <div class="stat"><small>ڪل آمدني</small><strong id="income">Rs. 0</strong></div>
+  <div class="stat"><small>ڪل خرچ</small><strong id="expense">Rs. 0</strong></div>
+  <div class="stat"><small>خالص منافعو / نقصان</small><strong id="profit">Rs. 0</strong></div>
+  <div class="stat"><small>ڪل داخلا</small><strong id="count">0</strong></div>
+ </div>
+ <div class="panel"><h2>نئون حساب داخل ڪريو</h2>
+  <div class="row">
+   <button class="primary" onclick="show('crop')">فصل شامل ڪريو</button>
+   <button onclick="show('record')">خرچ / آمدني</button>
+   <button onclick="show('labor')">مزدوري</button>
+   <button onclick="show('ledger')">اڌار / لين دين</button>
+   <button onclick="show('lease')">ٺيڪو / بٽائي</button>
+   <button onclick="show('report')">رپورٽ ڏسو</button>
+  </div>
+ </div>
+ <div class="panel" style="margin-top:10px"><h2>تازيون داخلا</h2><div id="recent" class="empty">اڃا ڪا داخلا ناهي</div></div>
+</section>
+
+<section id="crop" class="hidden panel">
+ <h2>فصل جو رڪارڊ</h2>
+ <label>فصل چونڊيو يا پنهنجو نالو لکو</label>
+ <select id="cropPick" onchange="cropChanged()">
+  <option value="ڪڻڪ">ڪڻڪ</option><option value="ڪپهه">ڪپهه</option><option value="چانور">چانور</option><option value="مرچ">مرچ</option><option value="ٽماٽو">ٽماٽو</option><option value="پٽاٽو">پٽاٽو</option><option value="پالڪ">پالڪ</option><option value="ڌاڻا">ڌاڻا</option><option value="ميٿي">ميٿي</option><option value="بصر">بصر</option><option value="ٿوم">ٿوم</option><option value="سرنهن">سرنهن</option><option value="custom">ٻي فصل ــ پنهنجو نالو</option>
+ </select>
+ <div id="customCropWrap" class="hidden"><label>فصل جو پنهنجو نالو</label><input id="customCrop" placeholder="مثال: ڀينڊي، واڱڻ"></div>
+ <div class="row"><div><label>زمين (ايڪڙ)</label><input id="cropAcres" type="number" min="0" step="0.1" placeholder="مثال: 5"></div><div><label>موسم / سال</label><input id="cropSeason" placeholder="مثال: سيارو 2026"></div></div>
+ <label>نوٽ</label><textarea id="cropNote" rows="2" placeholder="ٻج، پوک جي تاريخ وغيره"></textarea>
+ <div class="actions"><button class="primary" onclick="saveCrop()">فصل محفوظ ڪريو</button><button onclick="show('home')">واپس</button></div>
+ <div id="cropList"></div>
+</section>
+
+<section id="record" class="hidden panel">
+ <h2>خرچ يا آمدني داخل ڪريو</h2>
+ <div class="row"><div><label>قسم</label><select id="recType"><option value="expense">خرچ</option><option value="income">آمدني</option></select></div><div><label>تاريخ</label><input id="recDate" type="date"></div></div>
+ <label>فصل</label><select id="recCrop"></select>
+ <label>خرچ / آمدني جو مد</label><select id="recCategory"><option>ٻج</option><option>ڀاڻ</option><option>اسپري</option><option>ڊيزل</option><option>پاڻي / بجلي</option><option>ٽريڪٽر / مشين</option><option>ٽرانسپورٽ</option><option>فصل وڪرو</option><option>ٻيو</option></select>
+ <div class="row"><div><label>رقم (روپيا)</label><input id="recAmount" type="number" min="0" placeholder="0"></div><div><label>جنهن کي / کان</label><input id="recParty" placeholder="نالو"></div></div>
+ <label>تفصيل</label><input id="recNote" placeholder="مختصر تفصيل">
+ <div class="actions"><button class="primary" onclick="saveRecord()">محفوظ ڪريو</button><button onclick="show('home')">واپس</button></div>
+</section>
+
+<section id="labor" class="hidden panel">
+ <h2>مزدورن جي اجرت</h2>
+ <label>مزدور جو نالو</label><input id="labName" placeholder="نالو">
+ <div class="row"><div><label>ڪم / ڏينهن</label><input id="labWork" placeholder="مثال: ڪپهه چونڊ"></div><div><label>ڏينهن</label><input id="labDays" type="number" min="0" step="0.5" placeholder="1"></div></div>
+ <div class="row"><div><label>روزاني اجرت</label><input id="labRate" type="number" min="0" placeholder="0"></div><div><label>تاريخ</label><input id="labDate" type="date"></div></div>
+ <div class="actions"><button class="primary" onclick="saveLabor()">اجرت محفوظ ڪريو</button><button onclick="show('home')">واپس</button></div>
+ <div id="laborList"></div>
+</section>
+
+<section id="ledger" class="hidden panel">
+ <h2>اڌار ۽ لين دين</h2>
+ <div class="row"><div><label>قسم</label><select id="ledType"><option value="given">مون ڏنا</option><option value="taken">مون ورتا</option><option value="received">مون وصول ڪيا</option><option value="paid">مون واپس ڪيا</option></select></div><div><label>تاريخ</label><input id="ledDate" type="date"></div></div>
+ <label>ماڻهو / دڪاندار جو نالو</label><input id="ledParty" placeholder="نالو">
+ <label>رقم (روپيا)</label><input id="ledAmount" type="number" min="0" placeholder="0">
+ <label>تفصيل</label><input id="ledNote" placeholder="ڪهڙي ڳالهه جا پئسا؟">
+ <div class="actions"><button class="primary" onclick="saveLedger()">محفوظ ڪريو</button><button onclick="show('home')">واپس</button></div>
+ <div id="ledgerList"></div>
+</section>
+
+<section id="lease" class="hidden panel">
+ <h2>ٺيڪو ۽ بٽائي</h2>
+ <div class="row"><div><label>قسم</label><select id="leaseType"><option>ٺيڪو</option><option>بٽائي</option></select></div><div><label>تاريخ</label><input id="leaseDate" type="date"></div></div>
+ <label>زمين / ڌر جو نالو</label><input id="leaseParty" placeholder="نالو يا زمين جي سڃاڻپ">
+ <div class="row"><div><label>ايڪڙ</label><input id="leaseAcres" type="number" step="0.1" placeholder="0"></div><div><label>رقم (روپيا)</label><input id="leaseAmount" type="number" placeholder="0"></div></div>
+ <label>شرطون / بٽائي جو حصو</label><input id="leaseTerms" placeholder="مثال: اڌو اڌ، يا في ايڪڙ رقم">
+ <div class="actions"><button class="primary" onclick="saveLease()">محفوظ ڪريو</button><button onclick="show('home')">واپس</button></div>
+ <div id="leaseList"></div>
+</section>
+
+<section id="report" class="hidden panel">
+ <h2>مڪمل رپورٽ</h2><div class="stats">
+  <div class="stat"><small>آمدني</small><strong id="rIncome">Rs. 0</strong></div>
+  <div class="stat"><small>خرچ</small><strong id="rExpense">Rs. 0</strong></div>
+  <div class="stat"><small>مزدوري</small><strong id="rLabor">Rs. 0</strong></div>
+  <div class="stat"><small>خالص نتيجو</small><strong id="rProfit">Rs. 0</strong></div>
+ </div>
+ <p class="hint">حساب هن موبائل ۾ محفوظ رهي ٿو. موبائل تبديل ڪرڻ کان اڳ بيڪ اپ ضرور ڊائون لوڊ ڪريو.</p>
+ <div class="actions"><button class="primary" onclick="backup()">بيڪ اپ ڊائون لوڊ ڪريو</button><button onclick="document.getElementById('restoreFile').click()">بيڪ اپ واپس آڻيو</button><input id="restoreFile" class="hidden" type="file" accept="application/json" onchange="restore(event)"></div>
+ <div class="actions"><button class="danger" onclick="clearAll()">سڀ حساب ختم ڪريو</button><button onclick="show('home')">واپس</button></div>
+</section>
+<footer>Umar Zamindari Hisab • ڊيٽا هن ڊوائيس ۾ محفوظ</footer>
+</main>
+<script>
+const KEY='umar_zamindari_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"crops":[],"records":[],"labor":[],"ledger":[],"leases":[]}');
+const $=id=>document.getElementById(id);
+const money=n=>'Rs. '+Number(n||0).toLocaleString('en-PK');
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));refresh()}
+function show(id){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');refresh()}
+function cropChanged(){$('customCropWrap').classList.toggle('hidden',$('cropPick').value!=='custom')}
+function selectedCrop(){return $('cropPick').value==='custom'?$('customCrop').value.trim():$('cropPick').value}
+function saveCrop(){let name=selectedCrop();if(!name){alert('مهرباني ڪري فصل جو نالو لکو');return}db.crops.push({name,acres:+$('cropAcres').value||0,season:$('cropSeason').value,note:$('cropNote').value,date:new Date().toISOString().slice(0,10)});$('cropAcres').value=$('cropSeason').value=$('cropNote').value=$('customCrop').value='';persist();alert('فصل محفوظ ٿي وئي')}
+function saveRecord(){let a=+$('recAmount').value;if(a<=0){alert('صحيح رقم داخل ڪريو');return}db.records.push({type:$('recType').value,date:$('recDate').value, crop:$('recCrop').value,category:$('recCategory').value,amount:a,party:$('recParty').value,note:$('recNote').value});$('recAmount').value=$('recParty').value=$('recNote').value='';persist();alert('داخلا محفوظ ٿي وئي')}
+function saveLabor(){let days=+$('labDays').value,rate=+$('labRate').value;if(!$('labName').value||days<=0||rate<=0){alert('نالو، ڏينهن ۽ اجرت ڀريو');return}db.labor.push({name:$('labName').value,work:$('labWork').value,days,rate,amount:days*rate,date:$('labDate').value});$('labName').value=$('labWork').value=$('labDays').value=$('labRate').value='';persist();alert('مزدوري محفوظ ٿي وئي')}
+function saveLedger(){let a=+$('ledAmount').value;if(!$('ledParty').value||a<=0){alert('نالو ۽ رقم ڀريو');return}db.ledger.push({type:$('ledType').value,date:$('ledDate').value,party:$('ledParty').value,amount:a,note:$('ledNote').value});$('ledParty').value=$('ledAmount').value=$('ledNote').value='';persist();alert('لين دين محفوظ ٿيو')}
+function saveLease(){let a=+$('leaseAmount').value;db.leases.push({type:$('leaseType').value,date:$('leaseDate').value,party:$('leaseParty').value,acres:+$('leaseAcres').value||0,amount:a,terms:$('leaseTerms').value});$('leaseParty').value=$('leaseAcres').value=$('leaseAmount').value=$('leaseTerms').value='';persist();alert('ٺيڪو / بٽائي محفوظ ٿي وئي')}
+function sum(arr,fn){return arr.reduce((s,x)=>s+fn(x),0)}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function list(el,arr,render){$(el).innerHTML=arr.length?arr.slice().reverse().map(render).join(''):'<div class="empty">اڃا ڪا داخلا ناهي</div>'}
+function refresh(){
+ let inc=sum(db.records.filter(x=>x.type==='income'),x=>x.amount),exp=sum(db.records.filter(x=>x.type==='expense'),x=>x.amount),lab=sum(db.labor,x=>x.amount),net=inc-exp-lab;
+ $('income').textContent=money(inc);$('expense').textContent=money(exp+lab);$('profit').textContent=money(net);$('count').textContent=db.crops.length+db.records.length+db.labor.length+db.ledger.length+db.leases.length;
+ $('rIncome').textContent=money(inc);$('rExpense').textContent=money(exp);$('rLabor').textContent=money(lab);$('rProfit').textContent=money(net);
+ $('recCrop').innerHTML='<option>عام خرچ</option>'+db.crops.map(c=>'<option>'+esc(c.name)+'</option>').join('');
+ list('recent',[...db.records.map(x=>({...x,kind:x.type==='income'?'آمدني':'خرچ'})),...db.labor.map(x=>({...x,kind:'مزدوري'}))].slice(-7),x=>`<div class="entry"><div><b>${esc(x.kind)} ــ ${esc(x.category||x.work||'')}</b><small>${esc(x.date||'')} ${esc(x.crop||x.name||'')}</small></div><span class="amount">${money(x.amount)}</span></div>`);
+ list('cropList',db.crops,x=>`<div class="entry"><div><b>${esc(x.name)}</b><small>${x.acres} ايڪڙ • ${esc(x.season)}</small></div><span class="pill">فصل</span></div>`);
+ list('laborList',db.labor,x=>`<div class="entry"><div><b>${esc(x.name)} ــ ${esc(x.work)}</b><small>${x.days} ڏينهن × ${money(x.rate)}</small></div><span class="amount">${money(x.amount)}</span></div>`);
+ list('ledgerList',db.ledger,x=>`<div class="entry"><div><b>${esc(x.party)} ــ ${esc(({given:'مون ڏنا',taken:'مون ورتا',received:'وصول ڪيا',paid:'واپس ڪيا'})[x.type])}</b><small>${esc(x.note)} • ${esc(x.date)}</small></div><span class="amount">${money(x.amount)}</span></div>`);
+ list('leaseList',db.leases,x=>`<div class="entry"><div><b>${esc(x.type)} ــ ${esc(x.party)}</b><small>${x.acres} ايڪڙ • ${esc(x.terms)}</small></div><span class="amount">${money(x.amount)}</span></div>`);
+}
+function backup(){let b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Umar-Zamindari-Backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.crops||!d.records)throw 0;db=d;persist();alert('بيڪ اپ واپس اچي ويو')}catch(_){alert('هي بيڪ اپ فائل صحيح ناهي')}};r.readAsText(f)}
+function clearAll(){if(confirm('ڇا اوهان واقعي سڀ حساب ختم ڪرڻ چاهيو ٿا؟')){db={crops:[],records:[],labor:[],ledger:[],leases:[]};persist()}}
+['recDate','labDate','ledDate','leaseDate'].forEach(id=>$(id).value=new Date().toISOString().slice(0,10));
+refresh();
+</script></body></html>
+  
